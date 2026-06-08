@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Student Database Management System — Osama Hameed</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #f5f2eb;
+    --ink: #1a1610;
+    --accent: #c8410a;
+    --accent2: #e05c28;
+    --muted: #7a7060;
+    --surface: #ede9df;
+    --surface2: #e4dfd4;
+    --border: #d4cfc4;
+    --green: #2d6a3f;
+    --blue: #1a4a7a;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'Manrope', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* Noise texture overlay */
+  body::after {
+    content:''; position:fixed; inset:0; pointer-events:none; z-index:100;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    opacity: 0.6;
+  }
+
+  header {
+    padding: 20px 48px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 2px solid var(--ink);
+  }
+  .logo-text {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--muted);
+  }
+  .logo-text strong { color: var(--ink); }
+  .header-badge {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; color: var(--accent);
+    border: 1.5px solid var(--accent);
+    padding: 4px 12px; letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .hero {
+    display: grid; grid-template-columns: 1fr 380px;
+    gap: 0; min-height: 420px;
+    border-bottom: 2px solid var(--ink);
+  }
+  .hero-left {
+    padding: 56px 48px;
+    border-right: 2px solid var(--ink);
+  }
+  .proj-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; color: var(--muted);
+    letter-spacing: 0.2em; text-transform: uppercase;
+    margin-bottom: 20px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .proj-num::after { content:''; flex:1; height:1px; background:var(--border); }
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(36px, 5vw, 60px);
+    font-weight: 900; line-height: 1.05;
+    margin-bottom: 24px;
+  }
+  h1 .red { color: var(--accent); }
+  .desc {
+    font-size: 15px; line-height: 1.75; color: var(--muted);
+    max-width: 520px; margin-bottom: 32px;
+  }
+  .tech-inline {
+    display: flex; flex-wrap: wrap; gap: 8px;
+  }
+  .chip {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; padding: 5px 10px;
+    border: 1.5px solid var(--ink);
+    background: transparent; color: var(--ink);
+    letter-spacing: 0.05em;
+    transition: all 0.2s;
+  }
+  .chip:hover { background: var(--ink); color: var(--bg); }
+
+  .hero-right {
+    padding: 40px 32px;
+    background: var(--surface);
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  .stat-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 1px; background: var(--ink);
+    border: 2px solid var(--ink);
+    margin-bottom: 24px;
+  }
+  .stat {
+    background: var(--bg);
+    padding: 20px 16px;
+    text-align: center;
+  }
+  .stat-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px; font-weight: 900;
+    color: var(--accent); line-height: 1;
+    margin-bottom: 4px;
+  }
+  .stat-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px; text-transform: uppercase;
+    letter-spacing: 0.1em; color: var(--muted);
+  }
+  .note {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; color: var(--muted);
+    line-height: 1.6; text-align: center;
+    border-top: 1px solid var(--border);
+    padding-top: 20px;
+  }
+
+  /* Demo section */
+  .demo-section {
+    padding: 56px 48px;
+    border-bottom: 2px solid var(--ink);
+  }
+  .section-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; text-transform: uppercase;
+    letter-spacing: 0.2em; color: var(--muted);
+    margin-bottom: 28px;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .section-title::after { content:''; flex:1; height:1px; background:var(--border); }
+
+  /* Table demo */
+  .db-ui {
+    background: var(--ink);
+    border-radius: 0; overflow: hidden;
+    box-shadow: 8px 8px 0 var(--border);
+  }
+  .db-toolbar {
+    background: #2a2418;
+    padding: 10px 16px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .db-toolbar-left {
+    display: flex; gap: 6px;
+  }
+  .db-dot { width:10px; height:10px; border-radius:50%; }
+  .db-dot.r { background:#ff5f57; }
+  .db-dot.y { background:#febc2e; }
+  .db-dot.g { background:#28c840; }
+  .db-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; color: #6b6050;
+  }
+
+  .db-content {
+    display: grid; grid-template-columns: 220px 1fr;
+    min-height: 380px;
+  }
+  .db-sidebar {
+    background: #1a1610;
+    border-right: 1px solid #2a2418;
+    padding: 16px;
+  }
+  .db-sidebar-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px; text-transform: uppercase;
+    letter-spacing: 0.15em; color: #5a5040;
+    margin-bottom: 12px; padding-bottom: 8px;
+    border-bottom: 1px solid #2a2418;
+  }
+  .db-table-item {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px; color: #a09070;
+    padding: 6px 10px; border-radius: 3px;
+    cursor: pointer; margin-bottom: 2px;
+    display: flex; align-items: center; gap: 8px;
+    transition: all 0.15s;
+  }
+  .db-table-item:hover, .db-table-item.active {
+    background: #2a2418; color: #e8c87a;
+  }
+  .db-table-item span { color: #5a5040; font-size: 10px; }
+
+  .db-main { background: #0f0e0b; padding: 0; overflow: auto; }
+  .db-query-bar {
+    padding: 12px 16px;
+    border-bottom: 1px solid #2a2418;
+    display: flex; gap: 10px; align-items: center;
+  }
+  .db-query-bar input {
+    flex: 1; background: #1a1610;
+    border: 1px solid #3a3020; border-radius: 3px;
+    color: #e8c87a;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px; padding: 7px 12px; outline: none;
+  }
+  .db-run-btn {
+    background: var(--accent); color: #fff;
+    border: none; padding: 7px 16px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; cursor: pointer; border-radius: 3px;
+    transition: background 0.2s;
+  }
+  .db-run-btn:hover { background: var(--accent2); }
+
+  table.data-table {
+    width: 100%; border-collapse: collapse;
+    font-family: 'IBM Plex Mono', monospace; font-size: 12px;
+  }
+  table.data-table thead tr {
+    background: #1a1610;
+  }
+  table.data-table thead th {
+    padding: 10px 14px; text-align: left;
+    color: #6b6050; font-weight: 500;
+    letter-spacing: 0.08em; font-size: 11px;
+    border-bottom: 1px solid #2a2418;
+    white-space: nowrap;
+  }
+  table.data-table tbody tr {
+    border-bottom: 1px solid #1a1610;
+    transition: background 0.1s;
+  }
+  table.data-table tbody tr:hover { background: #1a1610; }
+  table.data-table tbody td {
+    padding: 9px 14px; color: #c8b89a;
+    white-space: nowrap;
+  }
+  table.data-table tbody td.id { color: #5a5040; }
+  table.data-table tbody td.name { color: #e8d8b8; font-weight: 500; }
+  table.data-table tbody td.grade { color: #7ab87a; }
+  table.data-table tbody td.dept { color: #7aaad8; }
+  .db-status-bar {
+    background: #1a1610;
+    border-top: 1px solid #2a2418;
+    padding: 6px 16px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px; color: #5a5040;
+    display: flex; justify-content: space-between;
+  }
+  .db-status-bar .ok { color: #7ab87a; }
+
+  /* Features */
+  .features-section {
+    padding: 56px 48px;
+    display: grid; grid-template-columns: 1fr 1fr 1fr;
+    gap: 0;
+    border-bottom: 2px solid var(--ink);
+  }
+  .feature {
+    padding: 32px;
+    border-right: 2px solid var(--ink);
+  }
+  .feature:last-child { border-right: none; }
+  .feature-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 48px; font-weight: 900;
+    color: var(--border); line-height: 1;
+    margin-bottom: 12px;
+  }
+  .feature-title {
+    font-size: 14px; font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .feature-desc {
+    font-size: 13px; color: var(--muted); line-height: 1.65;
+  }
+
+  footer {
+    padding: 24px 48px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  footer .copy {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; color: var(--muted);
+  }
+  footer a {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; color: var(--accent);
+    text-decoration: none;
+    border-bottom: 1px solid var(--accent);
+    padding-bottom: 1px;
+  }
+
+  @media(max-width:768px) {
+    .hero { grid-template-columns: 1fr; }
+    .hero-left { padding: 36px 24px; border-right: none; border-bottom: 2px solid var(--ink); }
+    .hero-right { padding: 32px 24px; }
+    .features-section { grid-template-columns: 1fr; }
+    .feature { border-right: none; border-bottom: 2px solid var(--ink); }
+    .feature:last-child { border-bottom: none; }
+    .demo-section { padding: 36px 24px; }
+    header, footer { padding: 16px 24px; }
+    .db-content { grid-template-columns: 1fr; }
+    .db-sidebar { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-text"><strong>Osama Hameed</strong> / Projects</div>
+  <div class="header-badge">Project 01</div>
+</header>
+
+<div class="hero">
+  <div class="hero-left">
+    <div class="proj-num">Project 01 / Academic</div>
+    <h1>Student <span class="red">Database</span><br/>Management<br/>System</h1>
+    <p class="desc">A complete database management system designed to store, retrieve, update, and manage student academic records. Built with Oracle Database and SQL, featuring relational schema design, data integrity constraints, and efficient query operations.</p>
+    <div class="tech-inline">
+      <span class="chip">Oracle DB</span>
+      <span class="chip">SQL</span>
+      <span class="chip">PL/SQL</span>
+      <span class="chip">DDL / DML</span>
+      <span class="chip">ER Diagrams</span>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="stat-grid">
+      <div class="stat">
+        <div class="stat-val">5+</div>
+        <div class="stat-label">Tables</div>
+      </div>
+      <div class="stat">
+        <div class="stat-val">20+</div>
+        <div class="stat-label">SQL Queries</div>
+      </div>
+      <div class="stat">
+        <div class="stat-val">3NF</div>
+        <div class="stat-label">Normal Form</div>
+      </div>
+      <div class="stat">
+        <div class="stat-val">100%</div>
+        <div class="stat-label">Academic</div>
+      </div>
+    </div>
+    <div class="note">
+      Academic project — GC University Faisalabad<br/>
+      BSc Computer Science · 2020–2024
+    </div>
+  </div>
+</div>
+
+<!-- Live Demo UI -->
+<div class="demo-section">
+  <div class="section-title">Interactive Demo</div>
+  <div class="db-ui">
+    <div class="db-toolbar">
+      <div class="db-toolbar-left">
+        <div class="db-dot r"></div>
+        <div class="db-dot y"></div>
+        <div class="db-dot g"></div>
+      </div>
+      <div class="db-title">Oracle DB — student_management</div>
+      <div class="db-title">Connected ●</div>
+    </div>
+    <div class="db-content">
+      <div class="db-sidebar">
+        <div class="db-sidebar-title">Tables</div>
+        <div class="db-table-item active" onclick="loadTable('students')">▸ STUDENTS <span>(50)</span></div>
+        <div class="db-table-item" onclick="loadTable('courses')">▸ COURSES <span>(12)</span></div>
+        <div class="db-table-item" onclick="loadTable('enrollments')">▸ ENROLLMENTS <span>(180)</span></div>
+        <div class="db-table-item" onclick="loadTable('grades')">▸ GRADES <span>(180)</span></div>
+        <div class="db-table-item" onclick="loadTable('departments')">▸ DEPARTMENTS <span>(6)</span></div>
+      </div>
+      <div class="db-main">
+        <div class="db-query-bar">
+          <input id="queryInput" value="SELECT * FROM students WHERE department = 'CS' ORDER BY gpa DESC;" readonly/>
+          <button class="db-run-btn" onclick="runQuery()">▶ Run</button>
+        </div>
+        <div id="tableWrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>STU_ID</th><th>FULL_NAME</th><th>DEPARTMENT</th><th>SEMESTER</th><th>GPA</th><th>STATUS</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+        <div class="db-status-bar">
+          <span id="rowCount"><span class="ok">✓</span> 8 rows returned</span>
+          <span>Executed in 0.003s · Oracle DB 21c</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Features -->
+<div class="features-section">
+  <div class="feature">
+    <div class="feature-num">01</div>
+    <div class="feature-title">Schema Design</div>
+    <div class="feature-desc">Normalized relational schema (3NF) with well-defined primary keys, foreign keys, and integrity constraints to eliminate data redundancy.</div>
+  </div>
+  <div class="feature">
+    <div class="feature-num">02</div>
+    <div class="feature-title">CRUD Operations</div>
+    <div class="feature-desc">Complete Create, Read, Update, and Delete functionality via SQL DML statements with transaction control using COMMIT and ROLLBACK.</div>
+  </div>
+  <div class="feature">
+    <div class="feature-num">03</div>
+    <div class="feature-title">Complex Queries</div>
+    <div class="feature-desc">Multi-table JOINs, subqueries, aggregate functions (COUNT, AVG, SUM), GROUP BY, and HAVING clauses for comprehensive reporting.</div>
+  </div>
+</div>
+
+<footer>
+  <div class="copy">© 2024 Osama Hameed · GC University Faisalabad</div>
+  <a href="https://github.com/osama2930" target="_blank">github.com/osama2930 ↗</a>
+</footer>
+
+<script>
+const datasets = {
+  students: {
+    query: "SELECT * FROM students WHERE department = 'CS' ORDER BY gpa DESC;",
+    headers: ['STU_ID','FULL_NAME','DEPARTMENT','SEMESTER','GPA','STATUS'],
+    classes: ['id','name','dept','','grade',''],
+    rows: [
+      ['CS-2024-001','Ahmad Raza','CS','7th','3.85','Active'],
+      ['CS-2024-002','Sara Malik','CS','7th','3.72','Active'],
+      ['CS-2024-003','Bilal Hassan','CS','5th','3.61','Active'],
+      ['CS-2023-008','Fatima Noor','CS','7th','3.55','Active'],
+      ['CS-2024-011','Usman Ali','CS','3rd','3.44','Active'],
+      ['CS-2023-015','Aisha Khan','CS','5th','3.38','Active'],
+      ['CS-2022-021','Hamza Sheikh','CS','7th','3.21','Active'],
+      ['CS-2024-032','Zara Ahmed','CS','1st','3.10','Active'],
+    ]
+  },
+  courses: {
+    query: "SELECT * FROM courses WHERE dept = 'CS';",
+    headers: ['COURSE_ID','COURSE_NAME','DEPT','CREDIT_HRS','SEMESTER'],
+    classes: ['id','name','dept','grade',''],
+    rows: [
+      ['CS-101','Programming Fundamentals','CS','3','1st'],
+      ['CS-201','Data Structures','CS','3','3rd'],
+      ['CS-301','Database Systems','CS','3','5th'],
+      ['CS-401','Software Engineering','CS','3','7th'],
+      ['CS-302','Computer Networks','CS','3','5th'],
+      ['CS-202','Object Oriented Programming','CS','3','3rd'],
+    ]
+  },
+  enrollments: {
+    query: "SELECT s.full_name, c.course_name FROM students s JOIN enrollments e ON s.stu_id = e.stu_id JOIN courses c ON e.course_id = c.course_id;",
+    headers: ['ENROLL_ID','STU_ID','COURSE_ID','SEMESTER','ENROLL_DATE'],
+    classes: ['id','id','id','',''],
+    rows: [
+      ['ENR-001','CS-2024-001','CS-301','5th','2023-09-01'],
+      ['ENR-002','CS-2024-002','CS-301','5th','2023-09-01'],
+      ['ENR-003','CS-2024-001','CS-302','5th','2023-09-01'],
+      ['ENR-004','CS-2024-003','CS-201','3rd','2022-09-01'],
+      ['ENR-005','CS-2024-011','CS-101','1st','2024-02-01'],
+    ]
+  },
+  grades: {
+    query: "SELECT * FROM grades WHERE grade IN ('A','A+') ORDER BY obtained_marks DESC;",
+    headers: ['GRADE_ID','STU_ID','COURSE_ID','OBTAINED','TOTAL','GRADE'],
+    classes: ['id','id','id','grade','','grade'],
+    rows: [
+      ['GRD-001','CS-2024-001','CS-301','92','100','A+'],
+      ['GRD-002','CS-2024-002','CS-301','88','100','A'],
+      ['GRD-003','CS-2024-001','CS-302','85','100','A'],
+      ['GRD-004','CS-2023-008','CS-401','91','100','A+'],
+      ['GRD-005','CS-2024-003','CS-201','83','100','A'],
+    ]
+  },
+  departments: {
+    query: "SELECT * FROM departments;",
+    headers: ['DEPT_ID','DEPT_NAME','HOD','STUDENTS','COURSES'],
+    classes: ['id','name','','grade','grade'],
+    rows: [
+      ['DEPT-01','Computer Science','Dr. Ahmad','120','18'],
+      ['DEPT-02','Mathematics','Dr. Fatima','95','12'],
+      ['DEPT-03','Physics','Dr. Khan','80','10'],
+      ['DEPT-04','Chemistry','Dr. Malik','75','10'],
+      ['DEPT-05','English','Dr. Noor','60','8'],
+      ['DEPT-06','Islamiyat','Dr. Ali','200','4'],
+    ]
+  }
+};
+
+function loadTable(name) {
+  document.querySelectorAll('.db-table-item').forEach(el => el.classList.remove('active'));
+  event.target.classList.add('active');
+  const d = datasets[name];
+  document.getElementById('queryInput').value = d.query;
+  renderTable(d);
+}
+
+function runQuery() {
+  const input = document.getElementById('queryInput').value;
+  for (const [k, v] of Object.entries(datasets)) {
+    if (input === v.query) { renderTable(v); return; }
+  }
+}
+
+function renderTable(d) {
+  const thead = document.querySelector('.data-table thead tr');
+  thead.innerHTML = d.headers.map(h => `<th>${h}</th>`).join('');
+  const tbody = document.getElementById('tableBody');
+  tbody.innerHTML = d.rows.map(row =>
+    `<tr>${row.map((cell, i) => `<td class="${(d.classes||[])[i]||''}">${cell}</td>`).join('')}</tr>`
+  ).join('');
+  document.getElementById('rowCount').innerHTML = `<span class="ok">✓</span> ${d.rows.length} rows returned`;
+}
+
+renderTable(datasets.students);
+</script>
+</body>
+</html>
